@@ -55,6 +55,22 @@
         .ticker-row { border-bottom: 1px solid #14141f; padding: 4px 0; display: flex; justify-content: space-between; }
         .ticker-row span { color: #00ffcc; font-weight: bold; }
         .ticker-row em { color: #ffaa00; font-style: normal; }
+        @media (max-width: 1100px) {
+            #casino-floor { grid-template-columns: 220px minmax(0, 1fr); }
+            #casino-floor > .tower-panel:last-child { grid-column: 1 / -1; max-height: 220px; }
+        }
+        @media (max-width: 720px) {
+            body { min-height: 100dvh; overflow-y: auto; }
+            #casino-top-vault { min-height: 112px; height: auto; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 15px; }
+            .jukebox-deck { width: 100%; border-radius: 10px; padding: 8px 10px; }
+            .track-label { flex: 1; width: auto; }
+            audio { width: min(42vw, 180px); }
+            #casino-floor { grid-template-columns: 1fr; height: auto; overflow: visible; padding: 12px; }
+            #casino-floor > .tower-panel, #casino-floor > #domino-felt { max-height: none; min-height: 280px; }
+            #casino-floor > .tower-panel:last-child { grid-column: auto; }
+            .tower-panel { overflow: visible; }
+            .audio-ctrl-btn { min-height: 44px; }
+        }
     </style>
 </head>
 <body>

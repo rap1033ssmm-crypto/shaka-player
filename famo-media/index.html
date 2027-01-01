@@ -50,6 +50,23 @@
         /* Dynamic filling tracking meters */
         .meter-bar { height: 4px; background: #222; border-radius: 2px; position: relative; overflow: hidden; margin-top: 10px; display: none; }
         .meter-fill { height: 100%; background: #00ffcc; width: 0%; transition: width 0.1s linear; }
+        @media (max-width: 900px) {
+            body { overflow-y: auto; }
+            #nav-sidebar { width: 220px; }
+            .workspace-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 620px) {
+            body { display: block; min-height: 100dvh; overflow-y: auto; }
+            #nav-sidebar { width: 100%; min-height: 72px; height: auto; padding: 12px 15px; border-right: 0; border-bottom: 1px solid #1c1c27; }
+            .brand-header { margin: 0; padding: 0; }
+            .nav-section, .user-profile-card { display: none; }
+            #main-workspace { height: auto; min-height: calc(100dvh - 72px); padding: 18px 12px; }
+            .dashboard-header { margin-bottom: 18px; }
+            .dashboard-header h1 { font-size: 18px; }
+            .workspace-grid { gap: 16px; }
+            .panel-card { padding: 16px; }
+            textarea, input, select, .generate-btn { min-height: 44px; }
+        }
     </style>
 </head>
 <body>
