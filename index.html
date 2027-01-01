@@ -4,14 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KMKO TELEMETRY COCKPIT // MUSKOGEE COUNTY TERMINAL</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      onerror="this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'"></script>
+<meta name="theme-color" content="#0a0a0c">
+<link rel="manifest" href="./manifest.json">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #0a0a0c; color: #00ffcc; font-family: 'Courier New', monospace; height: 100vh; overflow: hidden; display: flex; }
+body { background: #0a0a0c; color: #00ffcc; font-family: 'Courier New', monospace; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: flex; }
 #radar-container {
   flex: 1;
+  min-width: 0;
   height: 100vh;
+  height: 100dvh;
   width: 100%;
   position: relative;
     filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
@@ -25,6 +31,99 @@ body { background: #0a0a0c; color: #00ffcc; font-family: 'Courier New', monospac
 #ticker-box { flex: 1; overflow-y: auto; padding: 15px; font-size: 12px; line-height: 1.6; }
 .flight-line { border-bottom: 1px solid #1c1c24; padding: 6px 0; display: flex; flex-direction: column; }
 .flight-line span { color: #ffaa00; }
+#teleprinter-toggle { display: none; }
+
+@media (max-width: 900px) {
+  body {
+    flex-direction: column;
+  }
+
+  #radar-container {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 65dvh;
+  }
+
+  #teleprinter-panel {
+    width: 100%;
+    height: 35dvh;
+    min-height: 180px;
+    border-left: 0;
+    border-top: 2px solid #22222b;
+  }
+
+  #ticker-box {
+    padding: max(12px, env(safe-area-inset-bottom)) 15px;
+  }
+
+  #header {
+    padding: 10px 15px;
+  }
+}
+
+@media (max-width: 620px), (orientation: portrait) {
+  #radar-toggle-container {
+    top: 12px;
+    right: 12px;
+  }
+
+  #header h1 {
+    font-size: 14px;
+  }
+
+  #teleprinter-panel.collapsed {
+    display: none;
+  }
+
+  #teleprinter-toggle {
+    display: block;
+    position: absolute;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 1000;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid #00ffcc;
+    border-radius: 4px;
+    background: #111116;
+    color: #00ffcc;
+    font: 700 11px 'Courier New', monospace;
+  }
+
+  #radarToggleBtn {
+    min-height: 44px;
+  }
+
+  .leaflet-popup-content {
+    max-width: calc(100vw - 80px);
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  body {
+    flex-direction: row;
+  }
+
+  #radar-container {
+    height: 100dvh;
+  }
+
+  #teleprinter-panel {
+    width: min(42vw, 330px);
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  #header h1 {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
 
 </style>
 </head>
@@ -234,9 +333,26 @@ teleprinterStream.appendChild(logLine);
 }
 // INTERACTIVE RADAR TOGGLE INTERFACE
 const toggleContainer = document.createElement('div');
+toggleContainer.id = 'radar-toggle-container';
 toggleContainer.style = "position: absolute; top: 15px; right: 340px; z-index: 1000; font-family: 'Courier New', monospace;";
 toggleContainer.innerHTML = `<button id='radarToggleBtn' style='background:#111116; border:1px solid #22222b; color:#00ffcc; font-size:11px; padding:6px 12px; border-radius:2px; cursor:pointer; letter-spacing:1px; font-weight:bold;'>RADAR_OVERLAY: ON</button>`;
 document.body.appendChild(toggleContainer);
+
+const teleprinterToggle = document.createElement('button');
+teleprinterToggle.id = 'teleprinter-toggle';
+teleprinterToggle.type = 'button';
+teleprinterToggle.setAttribute('aria-controls', 'teleprinter-panel');
+teleprinterToggle.setAttribute('aria-expanded', 'true');
+teleprinterToggle.textContent = 'LOG: ON';
+document.body.appendChild(teleprinterToggle);
+
+teleprinterToggle.addEventListener('click', () => {
+  const panel = document.getElementById('teleprinter-panel');
+  const collapsed = panel.classList.toggle('collapsed');
+  teleprinterToggle.setAttribute('aria-expanded', String(!collapsed));
+  teleprinterToggle.textContent = collapsed ? 'LOG: OFF' : 'LOG: ON';
+  setTimeout(() => map.invalidateSize(), 50);
+});
 
 let radarState = true;
 document.getElementById('radarToggleBtn').addEventListener('click', () => {
@@ -275,6 +391,7 @@ function triggerRadarChime() {
 
   runSystemDiagnostics();
 setInterval(runSystemDiagnostics, 1000);
+window.addEventListener('resize', () => map.invalidateSize());
     // =====================================================================================
     // OMNISPHERE OVERLAY GRID — AUTOMATED INDEPENDENT EXPANSION PACK
     // AUTHENTICATED LEDGER REGISTER: ISSN 3143-9756 // SYSTEM STATUS: ACTIVE

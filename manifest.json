@@ -1,0 +1,11 @@
+{
+  "name": "KMKO Systems Telemetry Cockpit",
+  "short_name": "KMKO Cockpit",
+  "description": "KMKO and Muskogee County geospatial telemetry cockpit.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0a0c",
+  "theme_color": "#0a0a0c"
+}
